@@ -52,7 +52,7 @@ Each activity in the last 72 hours scores points, then fades with time.
 | | Points |
 |---|---|
 | Run | 1 per minute |
-| Run averaging above 161 bpm | x 1.4 |
+| Run averaging above 155 bpm | x 1.4 |
 | Run of 16 km or more | x 1.2 |
 | Ride | 0.3 per minute (x 1.3 above 150 bpm) |
 
@@ -133,3 +133,13 @@ The FIT SDK is Garmin's, under `FIT-SDK-LICENSE.txt`.
 | `sw.js` | Offline support |
 | `fit.bundle.js` | Builds the FIT file Strava reads (loaded only when posting) |
 | `src/fit-src.js` | Source for the bundle |
+
+## How to (3D demos)
+
+Tap **How to** on any exercise in a session to see it in 3D: turn the body, slow it to half speed, switch between good form and the common mistakes, and light up one muscle at a time.
+
+- `howto.js` maps each Charge exercise to a demo (`HOWTO_MAP`) and draws the sheet. A few have no exact demo and show the closest one, with a note.
+- `howto/howto.bundle.js` is the 3D player. It only downloads the first time you open a demo.
+- `howto/data` holds only Charge's exercises, on the male body (about 18 MB). Each demo downloads when you open it, and works offline after that.
+- The demos come from [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises) (MIT), with gym machines from gym3d (MIT) and three.js (MIT). `howto/LICENSES.txt` has to stay with the files.
+- To add a demo for a new exercise, find its id in TalktoFit's `data/catalog.json`, copy its `-male.bin` clip plus any rig and equipment it names into `howto/data`, add its entry to `howto/data/catalog.json`, and add a line to `HOWTO_MAP`.

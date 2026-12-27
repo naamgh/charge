@@ -1,7 +1,7 @@
 // Charge: UI, storage and Strava. Everything lives in this phone's localStorage.
 
 // Must match version.json and the ?v= numbers in index.html and sw.js.
-const APP_VERSION = 11;
+const APP_VERSION = 15;
 
 const KEY = 'charge.';
 const load = (k, d) => { try { const v = localStorage.getItem(KEY + k); return v ? JSON.parse(v) : d; } catch { return d; } };
@@ -206,7 +206,7 @@ function loadFit() {
   if (window.ChargeFit) return Promise.resolve();
   if (!fitLoading) fitLoading = new Promise((ok, bad) => {
     const sc = document.createElement('script');
-    sc.src = 'fit.bundle.js?v=11'; sc.onload = ok; sc.onerror = () => { fitLoading = null; bad(new Error('Could not load the FIT builder.')); };
+    sc.src = 'fit.bundle.js?v=15'; sc.onload = ok; sc.onerror = () => { fitLoading = null; bad(new Error('Could not load the FIT builder.')); };
     document.head.appendChild(sc);
   });
   return fitLoading;
@@ -473,10 +473,11 @@ function viewExercise(e, i, open) {
         <p class="muted" style="font-size:12px">8 = two reps left in the tank. 10 = nothing left.</p>
       </div>` : ''}
       <div class="note">${e.cue ? `<strong style="color:var(--text);font-weight:500">${esc(e.cue)}</strong><br>` : ''}${esc(e.note)}</div>
-      ${!complete ? `<div class="row" style="gap:20px">
-        ${altsFor(e.id).length ? `<button class="link" data-action="swap-open" data-ex="${i}" aria-expanded="${S.swapOpen === i}">${S.swapOpen === i ? 'Close swap' : 'Swap exercise'}</button>` : ''}
-        <button class="link" data-action="skip-ex" data-ex="${i}">Skip exercise</button>
-      </div>` : ''}
+      <div class="row" style="gap:20px;flex-wrap:wrap">
+        ${typeof howtoAvailable === 'function' && howtoAvailable(e.id) ? `<button class="link" data-action="howto" data-ex="${i}">How to</button>` : ''}
+        ${!complete ? `${altsFor(e.id).length ? `<button class="link" data-action="swap-open" data-ex="${i}" aria-expanded="${S.swapOpen === i}">${S.swapOpen === i ? 'Close swap' : 'Swap exercise'}</button>` : ''}
+        <button class="link" data-action="skip-ex" data-ex="${i}">Skip exercise</button>` : ''}
+      </div>
       ${S.swapOpen === i ? viewSwapList(e, i) : ''}
     </div>
   </article>`;
@@ -732,10 +733,10 @@ function viewPlan() {
     </div>
     ${thisWeek}
     <section class="card stack" aria-label="Gates">
-      <h2>The three gates</h2>
-      ${PLAN.gates.map(([w, what, target]) => `<div class="row between" style="align-items:flex-start;border-top:1px solid var(--line);padding-top:10px">
+      <h2>The gates</h2>
+      ${PLAN.gates.map(([w, what, target, result]) => `<div class="row between" style="align-items:flex-start;border-top:1px solid var(--line);padding-top:10px">
         <div><strong>${esc(what)}</strong><div class="muted" style="font-size:14px">Week ${w}, ${planFmt(planWeekStart(w))}${w < cw ? ' · done' : ''}</div></div>
-        <div class="mono" style="font-size:18px;font-weight:700;text-align:right">${esc(target)}</div></div>`).join('')}
+        <div class="mono" style="font-size:18px;font-weight:700;text-align:right">${esc(target)}${result ? `<div style="font-size:14px;color:var(--accent)">Done: ${esc(result)}</div>` : ''}</div></div>`).join('')}
       <p class="muted" style="font-size:13px">Miss two in a row and Sydney becomes a 2:03 race, with sub-2 moving to Parramatta.</p>
     </section>
     <section class="card stack" aria-label="Pace guide">
@@ -743,6 +744,13 @@ function viewPlan() {
       ${PLAN.paces.map(([n, s, p]) => `<div class="row between" style="border-top:1px solid var(--line);padding-top:10px">
         <div><strong>${esc(n)}</strong><div class="muted" style="font-size:14px">${esc(s)}</div></div>
         <div class="mono" style="font-size:18px;font-weight:700">${esc(p)}</div></div>`).join('')}
+    </section>
+    <section class="card stack" aria-label="Heart rate zones">
+      <h2>Heart rate zones</h2>
+      ${(PLAN.hrZones || []).map(([n, s, z]) => `<div class="row between" style="border-top:1px solid var(--line);padding-top:10px">
+        <div><strong>${esc(n)}</strong><div class="muted" style="font-size:14px">${esc(s)}</div></div>
+        <div class="mono" style="font-size:18px;font-weight:700">${esc(z)}</div></div>`).join('')}
+      <p class="muted" style="font-size:13px">Set from your 10k time trial: threshold 173 bpm, max 184.</p>
     </section>
     <h2 style="margin-top:6px">Week by week</h2>
     ${weeks}
@@ -933,6 +941,7 @@ document.addEventListener('click', e => {
     }
     case 'rpe': s.exercises[ei].rpe = Number(el.dataset.v); S.rpePrompt = null; advance(); saveSession(); render(); break;
     case 'rpe-later': S.rpePrompt = null; render(); break;
+    case 'howto': { const x = s.exercises[ei]; if (x && typeof openHowTo === 'function') openHowTo(x.id, x.name, x.cue); break; }
     case 'swap-open': S.swapOpen = S.swapOpen === ei ? null : ei; render(); break;
     case 'swap-to': {
       if (s.holdT) { toast('Finish or stop the hold first.'); break; }

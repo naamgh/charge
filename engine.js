@@ -3,7 +3,7 @@
 const LIGHTS = ['green', 'amber', 'red'];
 
 const LOAD = {
-  z2Ceiling: 161,     // bpm. Runs averaging above this count as hard.
+  z2Ceiling: 155,     // bpm. Top of Zone 2 (89% of threshold HR 173). Runs averaging above this count as hard.
   hardRunFactor: 1.4,
   longRunMetres: 16000,
   longRunFactor: 1.2,
